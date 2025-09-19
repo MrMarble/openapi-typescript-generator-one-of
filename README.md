@@ -1,6 +1,7 @@
 # OpenAPI Generator TypeScript-Fetch OneOf Enum Bug
 
 This repository demonstrates a critical bug in the OpenAPI Generator's TypeScript-Fetch generator where enum types are not properly generated when used within `oneOf` schemas under specific naming conditions.
+https://github.com/OpenAPITools/openapi-generator/issues/21999
 
 ## Bug Description
 
