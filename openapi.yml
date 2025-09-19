@@ -1,0 +1,91 @@
+openapi: 3.0.3
+info:
+  title: Example
+  version: 1.0.0
+paths:
+  /broken-oneof:
+    get:
+      summary: Broken oneOf scenario - enum not generated
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BuggyOneOfExample'
+  /working-oneof:
+    get:
+      summary: Working oneOf scenario - enum generated correctly
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingOneOfExample'
+  /direct-reference:
+    get:
+      summary: Direct reference scenario - enum generated correctly
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DirectReferenceExample'
+components:
+  schemas:
+    # BROKEN: This demonstrates the bug where enum is not generated
+    # when schema name matches ModelField pattern and is used in oneOf
+    BuggyOneOfExample:
+      type: object
+      properties:
+        source:
+          oneOf:
+            - $ref: '#/components/schemas/BuggyOneOfExampleSource'
+            - $ref: '#/components/schemas/EmptyValue'
+
+    # WORKING: This works because the enum name doesn't match ModelField pattern
+    WorkingOneOfExample:
+      type: object
+      properties:
+        source:
+          oneOf:
+            - $ref: '#/components/schemas/CustomNamedSourceEnum'
+            - $ref: '#/components/schemas/EmptyValue'
+
+    # WORKING: Direct reference without oneOf works fine
+    DirectReferenceExample:
+      type: object
+      properties:
+        source:
+          $ref: '#/components/schemas/DirectReferenceExampleSource'
+
+    # This enum will NOT be generated due to the bug (name matches ModelField pattern)
+    BuggyOneOfExampleSource:
+      type: string
+      enum:
+        - MANUAL
+        - SCANNER
+        - OTHER
+
+    # This enum WILL be generated (name doesn't match ModelField pattern)
+    CustomNamedSourceEnum:
+      type: string
+      enum:
+        - MANUAL
+        - SCANNER
+        - OTHER
+
+    # This enum WILL be generated (direct reference, no oneOf)
+    DirectReferenceExampleSource:
+      type: string
+      enum:
+        - MANUAL
+        - SCANNER
+        - OTHER
+
+    # Empty value enum for oneOf scenarios
+    EmptyValue:
+      enum:
+      - ''
